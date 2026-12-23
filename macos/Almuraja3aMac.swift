@@ -89,7 +89,7 @@ final class Fenetre: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUIDeleg
         web.navigationDelegate = self
         web.uiDelegate = self
         web.addObserver(self, forKeyPath: "title", options: .new, context: nil)
-        if let url { web.load(URLRequest(url: url)) }
+        if let url { web.load(URLRequest(url: url, cachePolicy: .reloadRevalidatingCacheData)) }
     }
 
     override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
@@ -136,6 +136,11 @@ final class Fenetre: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUIDeleg
         let e = error as NSError
         if e.code == NSURLErrorCancelled || e.domain == "WebKitErrorDomain" { return }
         horsLigne()
+    }
+
+    // La page reçoit le clavier (barre d'espace = tap) sans clic préalable.
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        window.makeFirstResponder(webView)
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }

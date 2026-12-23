@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Almuraja3a</string>
+  <key>CFBundleDisplayName</key><string>Almuraja3a</string>
+  <key>CFBundleIdentifier</key><string>com.almuraja3a.mac</string>
+  <key>CFBundleExecutable</key><string>Almuraja3a</string>
+  <key>CFBundleIconFile</key><string>Almuraja3a</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>202612232008</string>
+  <key>CFBundleDevelopmentRegion</key><string>fr</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.education</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>Le micro sert à enregistrer ta récitation.</string>
+  <key>NSHumanReadableCopyright</key><string>Almuraja3a</string>
+</dict></plist>
