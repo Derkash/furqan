@@ -179,6 +179,8 @@ function MushafPractice() {
   const revealTimeout = Number(searchParams.get('to')) || 0;
   // Début de verset : afficher aussi 1er/milieu/dernier verset à la révélation.
   const ctxParam = searchParams.get('ctx') === '1';
+  // Réciter (Husary) chaque verset dévoilé, en plus de l'afficher.
+  const reciteReveal = searchParams.get('rec') === '1';
   // Devine : ce qu'il faut deviner — le verset masqué ('verse') ou la page ('page').
   const guessMode = searchParams.get('gm') === 'page' ? 'page' : 'verse';
 
@@ -632,6 +634,19 @@ function MushafPractice() {
     }
   }, [currentStep, exerciseId]);
 
+  // Option « Réciter le verset dévoilé » : à chaque révélation, Husary récite
+  // le verset demandé (sauf, au quiz audio, celui qu'on vient d'écouter).
+  const lastAudioKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    lastAudioKeyRef.current = lastAudioVerse?.verseKey ?? null;
+  }, [lastAudioVerse]);
+  useEffect(() => {
+    if (!reciteReveal || exerciseId === 'verse-start') return;
+    if (currentStep?.type !== 'revealing' || !currentStep.targetVerse) return;
+    if (exerciseId === 'audio-quiz' && currentStep.targetVerse.verseKey === lastAudioKeyRef.current) return;
+    audioPlayRef.current(currentStep.targetVerse);
+  }, [currentStep, exerciseId, reciteReveal]);
+
   // ---- Quiz audio : question en grand sur la moitié opposée + réponse par récitation ----
   const isQuiz = exerciseId === 'audio-quiz';
   // « Numéro de page » : même panneau de question en grand (sans audio ni micro).
@@ -775,6 +790,24 @@ function MushafPractice() {
     }
     nextStep();
   };
+
+  // Barre d'espace (Mac / clavier) = même effet qu'un tap sur l'écran.
+  const handleTapRef = useRef(handleTap);
+  useEffect(() => {
+    handleTapRef.current = handleTap;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
+      e.preventDefault();
+      handleTapRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   // Validate exercise ID
   if (!isValidExerciseId(exerciseId)) {

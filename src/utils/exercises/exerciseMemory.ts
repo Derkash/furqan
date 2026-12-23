@@ -32,6 +32,8 @@ export interface StoredSetup {
   showPositions?: VersePositionType[];
   /** Début de verset : afficher aussi 1er/milieu/dernier verset à la révélation. */
   revealContext?: boolean;
+  /** Réciter (Husary) chaque verset dévoilé, en plus de l'afficher. */
+  reciteReveal?: boolean;
   /** Séquentiel : sens de progression. */
   direction?: 'forward' | 'backward';
   /** Nombre de questions souhaité (tous exercices sauf Hifz). */

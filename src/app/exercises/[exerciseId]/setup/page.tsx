@@ -224,6 +224,8 @@ function SetupPageInner() {
   const [selfAssessOn, setSelfAssessOn] = useState(false);
   // Début de verset : afficher aussi 1er/milieu/dernier verset à la révélation.
   const [revealContext, setRevealContext] = useState(false);
+  // Réciter le verset dévoilé (premier / milieu / dernier…) en plus de l'afficher.
+  const [reciteReveal, setReciteReveal] = useState(false);
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
   // Devine : deviner le verset masqué, ou deviner la page.
   const [guessMode, setGuessMode] = useState<'verse' | 'page'>('verse');
@@ -234,6 +236,8 @@ function SetupPageInner() {
   const isLecture = exerciseId === 'lecture';
   // Séquentiel : la plage de pages définit déjà le parcours → pas de nombre de questions.
   const noQuestions = isHifz || isLecture || isSequential;
+  // Exercices où l'on dévoile des versets à réciter de mémoire → option « réciter aussi ».
+  const canReciteReveal = isAudioQuiz || isSequential || isPageNumber || isGuess;
 
   // Restauration des derniers réglages pour cet exercice (proposés par défaut).
   // Lecture localStorage après montage → 1er rendu vide (pas de décalage d'hydratation).
@@ -286,6 +290,7 @@ function SetupPageInner() {
     if (saved.revealTimeout != null) setRevealTimeout(saved.revealTimeout);
     if (saved.showPositions) setShowPositions(saved.showPositions);
     if (saved.revealContext != null) setRevealContext(!!saved.revealContext);
+    if (saved.reciteReveal != null) setReciteReveal(!!saved.reciteReveal);
     if (saved.direction) setDirection(saved.direction);
     if (saved.questionCount) setQuestionCount(saved.questionCount);
     if (saved.guessMode) setGuessMode(saved.guessMode);
@@ -387,7 +392,9 @@ function SetupPageInner() {
       start: range.start,
       end: range.end,
       ...(noQuestions ? {} : { questionCount: count }),
+      ...(canReciteReveal ? { reciteReveal } : {}),
     };
+    if (canReciteReveal && reciteReveal) query.set('rec', '1');
 
     if (isAudioQuiz) {
       query.set('identify', identifyPosition);
@@ -727,6 +734,24 @@ function SetupPageInner() {
                   />
                 </label>
               </>
+            )}
+
+            {/* Récitation Husary du verset dévoilé, en plus de l'affichage */}
+            {canReciteReveal && (
+              <label className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border-2 border-[var(--ds-gold)]/30 bg-[var(--ds-bg)] cursor-pointer">
+                <span className="text-sm font-semibold text-[var(--ds-green)]">
+                  Réciter le verset dévoilé
+                  <span className="block text-[11px] font-normal text-gray-400">
+                    Le verset demandé (début, milieu, fin…) est récité par Husary quand il s&apos;affiche
+                  </span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={reciteReveal}
+                  onChange={(e) => setReciteReveal(e.target.checked)}
+                  className="w-5 h-5 accent-[var(--ds-green)] flex-none"
+                />
+              </label>
             )}
 
             {/* Auto-évaluation « Trouvé/Raté » — désactivée par défaut, réactivable */}
