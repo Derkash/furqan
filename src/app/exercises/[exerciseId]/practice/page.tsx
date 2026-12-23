@@ -814,12 +814,15 @@ function MushafPractice() {
   }, []);
 
   // Avance automatique : sans action pendant `autoAdvance` s, on passe à la suite
-  // (comme un tap). Le délai repart à chaque nouvelle étape.
+  // (comme un tap). Le délai repart à chaque nouvelle étape et ne démarre
+  // qu'APRÈS la fin de la récitation (verset complet ou durée réglée).
+  const audioBusy = audio.isPlaying || audio.isLoading;
   useEffect(() => {
     if (autoAdvance <= 0 || state.status !== 'running' || !currentStep || askFound) return;
+    if (audioBusy) return;
     const id = setTimeout(() => handleTapRef.current(), autoAdvance * 1000);
     return () => clearTimeout(id);
-  }, [autoAdvance, state.status, currentStep, askFound]);
+  }, [autoAdvance, state.status, currentStep, askFound, audioBusy]);
 
   // Validate exercise ID
   if (!isValidExerciseId(exerciseId)) {
