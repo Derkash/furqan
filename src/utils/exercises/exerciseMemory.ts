@@ -34,6 +34,12 @@ export interface StoredSetup {
   revealContext?: boolean;
   /** Réciter (Husary) chaque verset dévoilé, en plus de l'afficher. */
   reciteReveal?: boolean;
+  /** Vitesse de la récitation du verset dévoilé (×0,75 … ×2). */
+  recitRate?: number;
+  /** Durée max (s) de la récitation du verset dévoilé. 0 = verset complet. */
+  recitSeconds?: number;
+  /** Avance automatique (s) après un temps sans action. 0 = désactivée. */
+  autoAdvance?: number;
   /** Séquentiel : sens de progression. */
   direction?: 'forward' | 'backward';
   /** Nombre de questions souhaité (tous exercices sauf Hifz). */

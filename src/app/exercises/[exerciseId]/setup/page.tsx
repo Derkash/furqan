@@ -61,6 +61,25 @@ const TIMEOUT_OPTIONS: { value: number; label: string }[] = [
   { value: 30, label: '30 s' },
 ];
 
+// Vitesse de la récitation du verset dévoilé.
+const RATE_OPTIONS: { value: number; label: string }[] = [
+  { value: 0.75, label: '×0,75' },
+  { value: 1, label: '×1' },
+  { value: 1.25, label: '×1,25' },
+  { value: 1.5, label: '×1,5' },
+  { value: 2, label: '×2' },
+];
+
+// Avance automatique après un temps sans action.
+const AUTO_OPTIONS: { value: number; label: string }[] = [
+  { value: 0, label: 'Non' },
+  { value: 3, label: '3 s' },
+  { value: 6, label: '6 s' },
+  { value: 9, label: '9 s' },
+  { value: 12, label: '12 s' },
+  { value: 15, label: '15 s' },
+];
+
 function OptionGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
@@ -226,6 +245,9 @@ function SetupPageInner() {
   const [revealContext, setRevealContext] = useState(false);
   // Réciter le verset dévoilé (premier / milieu / dernier…) en plus de l'afficher.
   const [reciteReveal, setReciteReveal] = useState(false);
+  const [recitRate, setRecitRate] = useState<number>(1);
+  const [recitSeconds, setRecitSeconds] = useState<number>(0);
+  const [autoAdvance, setAutoAdvance] = useState<number>(0);
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
   // Devine : deviner le verset masqué, ou deviner la page.
   const [guessMode, setGuessMode] = useState<'verse' | 'page'>('verse');
@@ -238,6 +260,8 @@ function SetupPageInner() {
   const noQuestions = isHifz || isLecture || isSequential;
   // Exercices où l'on dévoile des versets à réciter de mémoire → option « réciter aussi ».
   const canReciteReveal = isAudioQuiz || isSequential || isPageNumber || isGuess;
+  // Avance automatique (révélation suivante sans taper) : exercices sans écoute.
+  const canAutoAdvance = isSequential || isPageNumber;
 
   // Restauration des derniers réglages pour cet exercice (proposés par défaut).
   // Lecture localStorage après montage → 1er rendu vide (pas de décalage d'hydratation).
@@ -291,6 +315,9 @@ function SetupPageInner() {
     if (saved.showPositions) setShowPositions(saved.showPositions);
     if (saved.revealContext != null) setRevealContext(!!saved.revealContext);
     if (saved.reciteReveal != null) setReciteReveal(!!saved.reciteReveal);
+    if (saved.recitRate) setRecitRate(saved.recitRate);
+    if (saved.recitSeconds != null) setRecitSeconds(saved.recitSeconds);
+    if (saved.autoAdvance != null) setAutoAdvance(saved.autoAdvance);
     if (saved.direction) setDirection(saved.direction);
     if (saved.questionCount) setQuestionCount(saved.questionCount);
     if (saved.guessMode) setGuessMode(saved.guessMode);
@@ -392,9 +419,15 @@ function SetupPageInner() {
       start: range.start,
       end: range.end,
       ...(noQuestions ? {} : { questionCount: count }),
-      ...(canReciteReveal ? { reciteReveal } : {}),
+      ...(canReciteReveal ? { reciteReveal, recitRate, recitSeconds } : {}),
+      ...(canAutoAdvance ? { autoAdvance } : {}),
     };
-    if (canReciteReveal && reciteReveal) query.set('rec', '1');
+    if (canReciteReveal && reciteReveal) {
+      query.set('rec', '1');
+      if (recitRate !== 1) query.set('spd', String(recitRate));
+      if (recitSeconds > 0) query.set('rdur', String(recitSeconds));
+    }
+    if (canAutoAdvance && autoAdvance > 0) query.set('auto', String(autoAdvance));
 
     if (isAudioQuiz) {
       query.set('identify', identifyPosition);
@@ -752,6 +785,25 @@ function SetupPageInner() {
                   className="w-5 h-5 accent-[var(--ds-green)] flex-none"
                 />
               </label>
+            )}
+            {canReciteReveal && reciteReveal && (
+              <>
+                <OptionGroup label="Vitesse de la récitation">
+                  <NumberSelect options={RATE_OPTIONS} value={recitRate} onChange={setRecitRate} />
+                </OptionGroup>
+                <OptionGroup label="Durée de la récitation">
+                  <NumberSelect options={DURATION_OPTIONS} value={recitSeconds} onChange={setRecitSeconds} />
+                  <p className="text-[11px] text-gray-400 mt-1">La récitation s&apos;arrête après cette durée.</p>
+                </OptionGroup>
+              </>
+            )}
+            {canAutoAdvance && (
+              <OptionGroup label="Passer tout seul après">
+                <NumberSelect options={AUTO_OPTIONS} value={autoAdvance} onChange={setAutoAdvance} />
+                <p className="text-[11px] text-gray-400 mt-1">
+                  Sans action de ta part, la réponse suivante apparaît après ce délai (taper ou Espace pour aller plus vite).
+                </p>
+              </OptionGroup>
             )}
 
             {/* Auto-évaluation « Trouvé/Raté » — désactivée par défaut, réactivable */}

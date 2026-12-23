@@ -181,6 +181,10 @@ function MushafPractice() {
   const ctxParam = searchParams.get('ctx') === '1';
   // Réciter (Husary) chaque verset dévoilé, en plus de l'afficher.
   const reciteReveal = searchParams.get('rec') === '1';
+  const recitRate = Number(searchParams.get('spd')) || 1;
+  const recitSeconds = Number(searchParams.get('rdur')) || 0;
+  // Avance automatique (s) après un temps sans action ; 0 = désactivée.
+  const autoAdvance = Number(searchParams.get('auto')) || 0;
   // Devine : ce qu'il faut deviner — le verset masqué ('verse') ou la page ('page').
   const guessMode = searchParams.get('gm') === 'page' ? 'page' : 'verse';
 
@@ -644,8 +648,8 @@ function MushafPractice() {
     if (!reciteReveal || exerciseId === 'verse-start') return;
     if (currentStep?.type !== 'revealing' || !currentStep.targetVerse) return;
     if (exerciseId === 'audio-quiz' && currentStep.targetVerse.verseKey === lastAudioKeyRef.current) return;
-    audioPlayRef.current(currentStep.targetVerse);
-  }, [currentStep, exerciseId, reciteReveal]);
+    audioPlayRef.current(currentStep.targetVerse, recitSeconds > 0 ? recitSeconds : undefined, recitRate);
+  }, [currentStep, exerciseId, reciteReveal, recitRate, recitSeconds]);
 
   // ---- Quiz audio : question en grand sur la moitié opposée + réponse par récitation ----
   const isQuiz = exerciseId === 'audio-quiz';
@@ -808,6 +812,14 @@ function MushafPractice() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // Avance automatique : sans action pendant `autoAdvance` s, on passe à la suite
+  // (comme un tap). Le délai repart à chaque nouvelle étape.
+  useEffect(() => {
+    if (autoAdvance <= 0 || state.status !== 'running' || !currentStep || askFound) return;
+    const id = setTimeout(() => handleTapRef.current(), autoAdvance * 1000);
+    return () => clearTimeout(id);
+  }, [autoAdvance, state.status, currentStep, askFound]);
 
   // Validate exercise ID
   if (!isValidExerciseId(exerciseId)) {
