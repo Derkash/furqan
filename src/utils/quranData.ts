@@ -7,7 +7,7 @@ import { toGlobalAyahNumber, parseWordLocation } from './ayahMapping';
 const MUSHAF_CDN = '/mushaf-layout';
 // CDN Quran Foundation (RECOMMANDÉ) - l'ancien fonts.quran.com peut ne plus fonctionner
 const QPC_FONTS_CDN = 'https://verses.quran.foundation/fonts/quran/hafs/v1/woff2';
-const AUDIO_CDN = 'https://cdn.islamic.network/quran/audio/128/ar.husary';
+const AUDIO_CDN = process.env.NEXT_PUBLIC_AUDIO_BASE || 'https://cdn.islamic.network/quran/audio/128/ar.husary';
 
 /**
  * Récupère les données JSON d'une page du Mushaf

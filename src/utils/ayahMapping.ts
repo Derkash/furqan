@@ -201,6 +201,6 @@ export function getVerseKey(surah: number, verse: number): string {
 export function getAudioUrl(globalAyahNumber: number): string {
   return (
     getLocalAudioUrl(globalAyahNumber) ??
-    `https://cdn.islamic.network/quran/audio/128/ar.husary/${globalAyahNumber}.mp3`
+    `${process.env.NEXT_PUBLIC_AUDIO_BASE || "https://cdn.islamic.network/quran/audio/128/ar.husary"}/${globalAyahNumber}.mp3`
   );
 }

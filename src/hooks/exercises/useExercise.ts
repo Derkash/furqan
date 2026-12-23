@@ -314,14 +314,11 @@ export function useExercise(): UseExerciseReturn {
     sessionUsedRef.current = new Set();
     requeueRef.current = [];
 
-    // Page de départ : on évite de commencer systématiquement au début de la plage.
-    const rangeSize = config.endPage - config.startPage + 1;
+    // Page de départ : tirage pour les exercices aléatoires ; Séquentiel et autres
+    // progressions partent du DÉBUT de la plage (ou de la fin en sens inverse).
     let startPage: number;
     if (DOUBLE_PAGE_RANDOM_EXERCISES.includes(config.exerciseId)) {
       startPage = drawSpreadPage(config.startPage, config.endPage, config.exerciseId === 'audio-quiz');
-    } else if (config.exerciseId === 'sequential') {
-      // Séquentiel : départ aléatoire dans la plage (puis progression avec bouclage).
-      startPage = config.startPage + Math.floor(Math.random() * rangeSize);
     } else if (isBackward(config.exerciseId, config, definition.progression)) {
       startPage = config.endPage;
     } else {
